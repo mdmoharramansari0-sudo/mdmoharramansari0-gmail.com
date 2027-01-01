@@ -1,0 +1,75 @@
+<resources>
+    <string name="app_name">LiveCam</string>
+
+    <!-- Common -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_hero_lens">LiveCam optical lens</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share Link</string>
+    <string name="action_end_link">End Link</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_retry">Retry</string>
+    <string name="badge_live_only">NO RECORD · NO SAVE · FREE</string>
+
+    <!-- Welcome Mode Picker (NO forced sign-in for Camera phone) -->
+    <string name="welcome_title">LiveCam</string>
+    <string name="welcome_subtitle">Sign in only on your Monitor phone to generate a live link. On the Camera phone, just open the link — no sign-in needed.</string>
+    <string name="welcome_monitor_title">Monitor Phone</string>
+    <string name="welcome_monitor_desc">Sign in with Google here to generate your live link and watch clear video + mic audio.</string>
+    <string name="welcome_monitor_button">Sign in &amp; Open Monitor</string>
+    <string name="welcome_monitor_open_button">Open Monitor Hub</string>
+    <string name="welcome_camera_title">Camera Phone (No Sign-In)</string>
+    <string name="welcome_camera_desc">Paste the link or 12-character code from your Monitor phone to go live immediately. No login needed.</string>
+    <string name="welcome_code_hint">Paste link or 12-char code</string>
+    <string name="welcome_camera_button">Start Live Camera</string>
+    <string name="welcome_privacy_footer">100% free live peer-to-peer WebRTC stream. Zero recording, zero saving, zero data tracking.</string>
+
+    <!-- Monitor Hub (Signed in) -->
+    <string name="hub_headline">Generate Camera Link</string>
+    <string name="hub_subheadline">Create a link on this Monitor phone and open it on your Camera phone (no sign-in needed there). Camera &amp; mic turn on live instantly.</string>
+    <string name="hub_label_hint">Camera name (e.g. Room Cam)</string>
+    <string name="hub_default_cam_label">Room Cam</string>
+    <string name="hub_generate_button">Generate Link</string>
+    <string name="hub_your_links_title">Your Live Links</string>
+    <string name="hub_no_links">No active links yet. Tap Generate Link above to create one.</string>
+    <string name="hub_open_viewer">Open Monitor</string>
+
+    <!-- Statuses -->
+    <string name="status_waiting">WAITING</string>
+    <string name="status_connecting">CONNECTING</string>
+    <string name="status_live">LIVE</string>
+    <string name="status_closed">CLOSED</string>
+
+    <!-- Monitor Viewer Screen -->
+    <string name="monitor_waiting_title">Waiting for Camera Link</string>
+    <string name="monitor_waiting_subtitle">Send this link or code to your Camera phone and open it (no sign-in required). Live video &amp; clear voice start automatically.</string>
+    <string name="monitor_link_label">Camera Link</string>
+    <string name="monitor_code_label">Link Code</string>
+    <string name="monitor_live_only_tag">LIVE · NO SAVE</string>
+    <string name="monitor_voice_active">VOICE LIVE</string>
+    <string name="monitor_voice_muted">AUDIO MUTED</string>
+    <string name="monitor_end_confirm_title">End this Live Link?</string>
+    <string name="monitor_end_confirm_body">The link will be deleted right away and the Camera phone will turn off. Nothing was recorded or saved.</string>
+    <string name="msg_link_copied">Link copied</string>
+
+    <!-- Camera Sender Screen (NO sign-in) -->
+    <string name="camera_connecting_title">Connecting to Monitor…</string>
+    <string name="camera_connecting_sub">Live only · no recording · no saving.</string>
+    <string name="camera_live_pill">LIVE ONLY · NOT RECORDING</string>
+    <string name="camera_perm_title">Camera &amp; Mic Required</string>
+    <string name="camera_perm_subtitle">Allow camera and microphone so LiveCam can stream clear live video &amp; voice straight to your Monitor.</string>
+    <string name="camera_perm_button">Allow Camera &amp; Mic</string>
+    <string name="camera_perm_settings">Open App Settings</string>
+    <string name="camera_ended_msg">Monitor ended this live link. Camera &amp; mic are now off.</string>
+    <string name="camera_stop_button">Stop</string>
+
+    <!-- Controls CD -->
+    <string name="cd_mic_toggle">Toggle live microphone</string>
+    <string name="cd_cam_toggle">Toggle live camera</string>
+    <string name="cd_flip_cam">Switch front or back camera</string>
+    <string name="cd_speaker_toggle">Toggle speakerphone output</string>
+    <string name="cd_share_link">Share camera link</string>
+    <string name="cd_delete_link">End and delete link</string>
+</resources>

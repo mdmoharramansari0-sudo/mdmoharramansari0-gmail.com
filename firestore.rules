@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 12-character cryptographically random capability token (~1.15e18 combinations)
+    function isValidRoomId(roomId) {
+      return roomId is string && roomId.matches('^[A-Z0-9]{12}$');
+    }
+
+    function isValidCandidatesList(listVal) {
+      return listVal is list &&
+             listVal.size() <= 60 &&
+             (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 2048));
+    }
+
+    function isValidLiveRoom(data) {
+      return data.monitorUid is string && data.monitorUid.size() >= 1 && data.monitorUid.size() <= 128 &&
+             data.cameraConnected is bool &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 40 &&
+             data.status in ['WAITING', 'CONNECTING', 'LIVE', 'CLOSED'] &&
+             data.cameraFacing in ['BACK', 'FRONT'] &&
+             data.audioEnabled is bool &&
+             data.videoEnabled is bool &&
+             (!('offerSdp' in data) || data.offerSdp == null || (data.offerSdp is string && data.offerSdp.size() <= 32000)) &&
+             (!('offerType' in data) || data.offerType == null || data.offerType == 'offer') &&
+             (!('answerSdp' in data) || data.answerSdp == null || (data.answerSdp is string && data.answerSdp.size() <= 32000)) &&
+             (!('answerType' in data) || data.answerType == null || data.answerType == 'answer') &&
+             isValidCandidatesList(data.offerCandidates) &&
+             isValidCandidatesList(data.answerCandidates) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isMonitorOwner(roomData) {
+      return isSignedIn() && roomData.monitorUid == request.auth.uid;
+    }
+
+    match /live_rooms/{roomId} {
+      // ONLY the signed-in Monitor owner can list their own generated links (no browsing ever)
+      allow list: if isSignedIn() && existing().monitorUid == request.auth.uid;
+
+      // Single-doc get allowed for Monitor owner OR a Camera device holding the exact 12-char secret link code (when open)
+      allow get: if isValidRoomId(roomId) &&
+                    (isMonitorOwner(existing()) || existing().status != 'CLOSED');
+
+      // ONLY the signed-in Monitor phone can generate a new link
+      allow create: if isSignedIn() &&
+                       isValidRoomId(roomId) &&
+                       incoming().monitorUid == request.auth.uid &&
+                       incoming().cameraConnected == false &&
+                       incoming().status == 'WAITING' &&
+                       incoming().offerCandidates.size() == 0 &&
+                       incoming().answerCandidates.size() == 0 &&
+                       incoming().keys().hasAll([
+                         'monitorUid', 'cameraConnected', 'label', 'status',
+                         'cameraFacing', 'audioEnabled', 'videoEnabled',
+                         'offerCandidates', 'answerCandidates',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'monitorUid', 'cameraConnected', 'label', 'status',
+                         'cameraFacing', 'audioEnabled', 'videoEnabled',
+                         'offerCandidates', 'answerCandidates',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidLiveRoom(incoming());
+
+      // Action-based update wrapped with strict schema validation and immutable field locks
+      allow update: if isValidRoomId(roomId) &&
+                       isValidLiveRoom(incoming()) &&
+                       incoming().monitorUid == existing().monitorUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().label == existing().label &&
+                       (
+                         // Action 1: Signed-in Monitor owner posts SDP answer, ICE candidates, lens/mic controls, or resets/closes
+                         (
+                           isMonitorOwner(existing()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'cameraConnected', 'status', 'cameraFacing',
+                             'audioEnabled', 'videoEnabled',
+                             'offerSdp', 'offerType', 'answerSdp', 'answerType',
+                             'offerCandidates', 'answerCandidates', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Unauthenticated Camera device holding the 12-char secret link posts SDP offer & ICE candidates (no sign-in needed)
+                         (
+                           existing().status != 'CLOSED' &&
+                           incoming().status in ['WAITING', 'CONNECTING', 'LIVE'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'cameraConnected', 'status', 'cameraFacing',
+                             'audioEnabled', 'videoEnabled',
+                             'offerSdp', 'offerType', 'offerCandidates', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      // ONLY the signed-in Monitor owner can delete (permanently wipe) the signaling link
+      allow delete: if isMonitorOwner(existing()) && isValidRoomId(roomId);
+    }
+  }
+}
